@@ -27,6 +27,23 @@ python3 -m unittest discover -s hardening-audit -v
 python3 -m unittest discover -s migration-guard -v
 ```
 
+## Enterprise Compliance Edition (`ecaudit` v1.0.0)
+
+Need auditor-ready **ISO/IEC 27001:2022**, **SOC 2 Type II**, and **CIS Benchmark** compliance evidence directly from CI/CD pipelines? Compare the open-source starter gates in this repository with the commercial Enterprise Edition:
+
+| Capability | Open-Source `ci-audit-kits` (MIT) | Enterprise Compliance Audit Suite (`ecaudit` v1.0.0) |
+| --- | --- | --- |
+| Zero-dependency Python CLI | Yes | Yes (offline-first, zero outbound calls) |
+| SQLite / Basic SQL checks | Yes | Deep **PostgreSQL** (`PG-001`–`PG-007`) + **Oracle** (`ORA-001`–`ORA-005`) |
+| Dockerfiles & OpenSSH (first-match-wins) | Yes | Yes + **GitHub Actions** (`GHA-001`–`GHA-004`) & **Kubernetes** (`K8S-001`–`K8S-004`) |
+| Report formats | Text, JSON | Text, JSON, **Markdown**, **Print-ready HTML**, **Formula-safe CSV**, **SARIF 2.1.0** |
+| Control mapping | — | **ISO 27001:2022**, **SOC 2 Type II**, **CIS Benchmarks** |
+| Evidence integrity | — | Deterministic **SHA-256 evidence digest** over canonical JSON |
+| CI/CD Gate Templates | — | Ready-made **GitHub Actions SARIF** + **GitLab CI** templates |
+| Licensing | MIT | Pro Team (`$499`) / Enterprise & Agency Unlimited (`$999`) via **Polar.sh** |
+
+For licensing, private repository access, and release archives, reach out via GitHub (`@mkpala`) or `mehmetkerempala@gmail.com`.
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
