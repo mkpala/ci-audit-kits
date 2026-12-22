@@ -40,9 +40,12 @@ Need auditor-ready **ISO/IEC 27001:2022**, **SOC 2 Type II**, and **CIS Benchmar
 | Control mapping | — | **ISO 27001:2022**, **SOC 2 Type II**, **CIS Benchmarks** |
 | Evidence integrity | — | Deterministic **SHA-256 evidence digest** over canonical JSON |
 | CI/CD Gate Templates | — | Ready-made **GitHub Actions SARIF** + **GitLab CI** templates |
-| Licensing | MIT | Pro Team (`$499`) / Enterprise & Agency Unlimited (`$999`) via **Polar.sh** |
+| Licensing | MIT | [Pro Team (`$499`)](https://buy.polar.sh/polar_cl_oyqs2lASvJtVgCVMCrZAn21VGkna12xqFOcrG05TgZV) / [Enterprise & Agency Unlimited (`$999`)](https://buy.polar.sh/polar_cl_JQYBHJQwj9CI0PgiqK57FuSgFnL8yDhDJXczi0xPepW) via **Polar.sh** |
 
-For licensing, private repository access, and release archives, reach out via GitHub (`@mkpala`) or `mehmetkerempala@gmail.com`.
+- **[Buy Pro Team License — $499 one-time](https://buy.polar.sh/polar_cl_oyqs2lASvJtVgCVMCrZAn21VGkna12xqFOcrG05TgZV)** *(1 organization, instant ZIP release + license key)*
+- **[Buy Enterprise & Agency Unlimited — $999 one-time](https://buy.polar.sh/polar_cl_JQYBHJQwj9CI0PgiqK57FuSgFnL8yDhDJXczi0xPepW)** *(unlimited business units & client audit engagements + instant ZIP release + license key)*
+
+Questions or custom enterprise procurement? Reach out via GitHub (`@mkpala`) or `mehmetkerempala@gmail.com`.
 
 ## License
 
