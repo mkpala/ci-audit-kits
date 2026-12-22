@@ -1,0 +1,22 @@
+name: Unit Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run sql-security-audit tests
+        run: python3 -m unittest discover -s sql-security-audit -v
+      - name: Run hardening-audit tests
+        run: python3 -m unittest discover -s hardening-audit -v
+      - name: Run migration-guard tests
+        run: python3 -m unittest discover -s migration-guard -v
