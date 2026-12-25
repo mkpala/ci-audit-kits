@@ -1,0 +1,25 @@
+- id: gha-k8s-guard
+  name: GitHub Actions & Kubernetes Security Audit Gate
+  description: Zero-dependency static security gate for GitHub Actions workflows and Kubernetes manifests.
+  entry: python3 gha-k8s-guard/gha_k8s_guard.py scan
+  language: python
+  files: (\.github/workflows/.*\.ya?ml$|k8s/.*\.ya?ml$|kubernetes/.*\.ya?ml$)
+  args: ["--format", "text", "--fail-on", "high"]
+
+- id: dockerfile-hardening-audit
+  name: Dockerfile Hardening Audit Gate
+  description: Zero-dependency multi-stage Dockerfile hardening checks.
+  entry: python3 hardening-audit/hardening_audit.py dockerfile
+  language: python
+  files: (^|/)Dockerfile(\..+)?$
+  pass_filenames: true
+  args: ["--format", "text", "--fail-on", "high"]
+
+- id: sql-migration-guard
+  name: Zero-Downtime SQL Migration Guard
+  description: Zero-dependency SQL migration lock-hazard linter.
+  entry: python3 migration-guard/migration_guard.py
+  language: python
+  types: [sql]
+  pass_filenames: false
+  args: ["--format", "text", "--fail-on", "high"]

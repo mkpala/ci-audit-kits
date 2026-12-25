@@ -1,0 +1,110 @@
+name: "CI Security, SQL, Docker & Kubernetes Audit Gate"
+description: "Zero-dependency Python CI/CD security gates for GitHub Actions, Kubernetes, Dockerfiles, and SQL migrations with SARIF 2.1.0 output."
+author: "Mehmet Kerem Pala"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "YAML files or directories for gha-k8s-guard"
+    required: false
+    default: ".github/workflows"
+  dockerfile:
+    description: "Optional Dockerfile path for hardening-audit"
+    required: false
+    default: ""
+  migration-file:
+    description: "Optional .sql migration file path for migration-guard"
+    required: false
+    default: ""
+  fail-on:
+    description: "Minimum severity that fails the workflow (low, medium, high, critical)"
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Output path for SARIF 2.1.0 report"
+    required: false
+    default: "ci-audit-kits.sarif"
+
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report"
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run ci-audit-kits gates
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_DOCKERFILE: ${{ inputs.dockerfile }}
+        INPUT_MIGRATION_FILE: ${{ inputs.migration-file }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        overall_rc=0
+
+        # 1. GitHub Actions & Kubernetes SARIF gate
+        read -r -a path_args <<< "$INPUT_PATHS"
+        python3 "$GITHUB_ACTION_PATH/gha-k8s-guard/gha_k8s_guard.py" scan "${path_args[@]}" --format sarif --fail-on "$INPUT_FAIL_ON" > "$INPUT_SARIF_FILE"
+        gha_rc=$?
+        if [ "$gha_rc" -ne 0 ]; then
+          python3 "$GITHUB_ACTION_PATH/gha-k8s-guard/gha_k8s_guard.py" scan "${path_args[@]}" --format text --fail-on "$INPUT_FAIL_ON"
+          overall_rc=1
+        else
+          echo "[gha-k8s-guard] PASS — 0 blocking findings (fail-on=$INPUT_FAIL_ON)."
+        fi
+
+        # 2. Optional Dockerfile hardening gate
+        docker_status="skipped"
+        if [ -n "$INPUT_DOCKERFILE" ]; then
+          python3 "$GITHUB_ACTION_PATH/hardening-audit/hardening_audit.py" dockerfile --file "$INPUT_DOCKERFILE" --format text --fail-on "$INPUT_FAIL_ON"
+          docker_rc=$?
+          if [ "$docker_rc" -ne 0 ]; then
+            docker_status="failed (exit $docker_rc)"
+            overall_rc=1
+          else
+            docker_status="pass"
+          fi
+        fi
+
+        # 3. Optional SQL migration lock-hazard gate
+        mig_status="skipped"
+        if [ -n "$INPUT_MIGRATION_FILE" ]; then
+          mig_fail_on="$INPUT_FAIL_ON"
+          if [ "$mig_fail_on" = "critical" ]; then
+            mig_fail_on="high"
+          fi
+          python3 "$GITHUB_ACTION_PATH/migration-guard/migration_guard.py" --file "$INPUT_MIGRATION_FILE" --format text --fail-on "$mig_fail_on"
+          mig_rc=$?
+          if [ "$mig_rc" -ne 0 ]; then
+            mig_status="failed (exit $mig_rc)"
+            overall_rc=1
+          else
+            mig_status="pass"
+          fi
+        fi
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          gha_status="pass"
+          [ "$gha_rc" -ne 0 ] && gha_status="failed (exit $gha_rc)"
+          {
+            echo "## ci-audit-kits Security Gate Summary"
+            echo ""
+            echo "| Gate | Status |"
+            echo "| --- | --- |"
+            echo "| \`gha-k8s-guard\` (\`$INPUT_PATHS\`) | $gha_status |"
+            echo "| \`hardening-audit\` (Dockerfile) | $docker_status |"
+            echo "| \`migration-guard\` (SQL) | $mig_status |"
+            echo ""
+            echo "SARIF 2.1.0 report written to \`$INPUT_SARIF_FILE\`."
+            echo ""
+            echo "> **Need 24 offline ISO 27001 / SOC 2 / CIS rules across PostgreSQL, Oracle, GitHub Actions, Kubernetes, Dockerfile & OpenSSH?**"
+            echo "> Upgrade to **Enterprise Compliance Audit Suite (\`ecaudit\` v1.0.0)**: [Pro Team (\$499)](https://buy.polar.sh/polar_cl_oyqs2lASvJtVgCVMCrZAn21VGkna12xqFOcrG05TgZV) · [Enterprise & Agency Unlimited (\$999)](https://buy.polar.sh/polar_cl_JQYBHJQwj9CI0PgiqK57FuSgFnL8yDhDJXczi0xPepW)"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        exit "$overall_rc"

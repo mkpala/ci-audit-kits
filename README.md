@@ -11,6 +11,40 @@ Four lightweight, **zero-dependency Python 3 CLI audit gates** designed for CI/C
 | `migration-guard/` | `migration_guard.py` | Catches lock-heavy and destructive SQL migration hazards (`CREATE INDEX` without `CONCURRENTLY`, `NOT NULL` volatile defaults, `ALTER COLUMN ... TYPE`, blocking foreign keys, unguarded `DROP`/`TRUNCATE`, missing `lock_timeout`). |
 | `gha-k8s-guard/` | `gha_k8s_guard.py` | Flags GitHub Actions `pull_request_target` checkouts, unpinned third-party actions, `write-all`/missing permissions, `${{ github.event.* }}` shell injection, privileged/host-namespace Kubernetes pods, root containers, `:latest` images, and missing CPU/memory limits. Emits **SARIF 2.1.0**. |
 
+## GitHub Action (1-Minute Setup + GitHub Code Scanning SARIF)
+
+```yaml
+name: Security Audit Gate
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: mkpala/ci-audit-kits@v1
+        with:
+          paths: ".github/workflows k8s/"
+          dockerfile: "Dockerfile"
+          migration-file: ""
+          fail-on: "high"
+          sarif-file: "ci-audit-kits.sarif"
+```
+
+## pre-commit Hook
+
+```yaml
+repos:
+  - repo: https://github.com/mkpala/ci-audit-kits
+    rev: v1.0.0
+    hooks:
+      - id: gha-k8s-guard
+      - id: dockerfile-hardening-audit
+```
+
 ## Quick Demos
 
 ```bash
@@ -56,6 +90,7 @@ Teams preparing for **ISO/IEC 27001:2022**, **SOC 2 Type II**, and **CIS Benchma
   - [SSL Certificate, DNS & Tech Stack Auditor (TLS, CAA, WAF)](https://apify.com/correctable_copse/apify-ssl-tech-auditor)
 - **Atlassian Jira Cloud (`Runs on Atlassian`, zero external egress):**
   - [jira-drift-auditor](https://github.com/mkpala/jira-drift-auditor) — ISO 27001 / SOC 2 permission scheme & workflow drift auditor *(submitted to Atlassian Marketplace under review `ECOHELP-201986`)*.
+  - [jira-secret-pii-scanner](https://github.com/mkpala/jira-secret-pii-scanner) — 12-rule Secret, Token & PII Exposure Scanner (Luhn, IBAN Mod-97, TCKN, Shannon entropy) with zero raw secret storage & SHA-256 redacted evidence *(submitted to Atlassian Marketplace under review `ECOHELP-202808`)*.
 
 Questions or custom enterprise procurement? Reach out via GitHub (`@mkpala`) or `mehmetkerempala@gmail.com`.
 
